@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ArrowDown, MessageCircle } from 'lucide-react';
+import { ArrowDown, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { BRAND_INFO } from '@/constants/menu';
 import { useOrderStore } from '@/store/useOrderStore';
 import { HeroSection } from '@/components/HeroSection';
@@ -36,6 +36,10 @@ export default function HomePage() {
             </div>
             <span className="font-display font-bold text-lg sm:text-xl text-perchick-red tracking-tight">
               {BRAND_INFO.name}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-perchick-red px-2.5 py-0.5 font-display text-[10px] sm:text-xs font-bold tracking-wide text-perchick-yellow border-2 border-perchick-red-dark shadow-[0_2px_0_#7F1D1D] uppercase">
+              <Sparkles className="h-3 w-3 shrink-0" />
+              <span>Market Day!</span>
             </span>
           </div>
 
@@ -82,6 +86,10 @@ export default function HomePage() {
             </div>
             <p className="font-sans text-sm text-perchick-cream/95 font-medium mt-1">
               {BRAND_INFO.tagline}
+            </p>
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-perchick-red-dark/70 px-3 py-1 font-display text-xs font-bold text-perchick-yellow border border-perchick-yellow/35">
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <span>Market Day • Pickup Only di {BRAND_INFO.pickupTenant}</span>
             </p>
           </div>
 

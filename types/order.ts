@@ -4,7 +4,7 @@ export type SideOptionId = 'MACARONI' | 'FRIES';
 
 export type SauceId = 'Cheese' | 'Garlic' | 'Mix' | 'Mushroom';
 
-export type DeliveryScheduleId = 'MINGGU_29_NOV' | 'SENIN_30_NOV';
+export type DeliveryScheduleId = 'MARKET_DAY' | 'MINGGU_29_NOV' | 'SENIN_30_NOV';
 
 export type FulfillmentMethod = 'PICKUP' | 'DELIVERY';
 
@@ -101,8 +101,11 @@ export interface OrderSubmissionPayload {
 }
 
 export interface SubmittedOrder {
-  orderId: string; // PCK-B3-XXXX
-  batch: 'BATCH_3';
+  orderId: string; // PCK-MD-XXXX
+  batch: 'BATCH_3' | 'MARKET_DAY';
+  sheetName?: string;
+  pickupLocation?: string;
+  freeZineEligible?: boolean;
   status: OrderStatus;
   statusLabel: 'Waiting for Payment Verification';
   createdAt: string;

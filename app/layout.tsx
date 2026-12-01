@@ -21,13 +21,13 @@ const SITE_URL =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "PERCHICK – Perfectly Chicken | Pre-Order",
+  title: "PERCHICK – Perfectly Chicken | Market Day Edition",
   description:
-    "Cravin' something Tasty? Pesan PERCHICK – Paket Single, Double & Triple dengan Macaroni atau Fries, Chicken Crispy, serta saus Cheese, Garlic, atau Mushroom.",
+    "MARKET DAY EDITION! Pesan PERCHICK – Paket Single, Double & Triple, Pickup Only di Tenant F-11-R. Pembelian minimal 3 porsi FREE Zine Buku Resep!",
   openGraph: {
-    title: "PERCHICK – Perfectly Chicken | Pre-Order",
+    title: "PERCHICK – Perfectly Chicken | Market Day Edition",
     description:
-      "Rasakan PERCHICKan Nikmatnya! Pesan Paket Single, Double & Triple dengan Macaroni atau Fries, Chicken Crispy, serta saus Cheese, Garlic, atau Mushroom.",
+      "MARKET DAY EDITION! Rasakan PERCHICKan Nikmatnya — Pickup Only di Tenant F-11-R. Beli minimal 3 porsi GRATIS Zine Buku Resep!",
     url: SITE_URL,
     siteName: "PERCHICK",
     locale: "id_ID",
@@ -37,15 +37,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "PERCHICK – Perfectly Chicken | Rasakan PERCHICKan Nikmatnya",
+        alt: "PERCHICK – Perfectly Chicken | Market Day Edition",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PERCHICK – Perfectly Chicken | Pre-Order",
+    title: "PERCHICK – Perfectly Chicken | Market Day Edition",
     description:
-      "Rasakan PERCHICKan Nikmatnya! Pre-Order Paket Single, Double & Triple.",
+      "MARKET DAY EDITION! Pickup Only di Tenant F-11-R. Beli ≥ 3 porsi GRATIS Zine Buku Resep!",
     images: ["/og-image.png"],
   },
 };

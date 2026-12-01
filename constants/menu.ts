@@ -15,8 +15,11 @@ export const BRAND_INFO = {
   name: 'PERCHICK',
   subtitle: 'Perfectly Chicken',
   tagline: 'Rasakan PERCHICKan Nikmatnya',
-  batchBadge: 'PRE-ORDER BATCH 3',
-  scheduleSummary: 'Minggu, 29 Nov & Senin, 30 Nov',
+  batchBadge: 'MARKET DAY EDITION',
+  eventLabel: 'Market Day',
+  pickupTenant: 'Tenant F-11-R',
+  sheetName: 'Market Day',
+  scheduleSummary: 'Market Day • Pickup Only di Tenant F-11-R',
   whatsappNumber: '6281214714735',
   whatsappDisplay: '0812-1471-4735',
   instagram: '@perchickin',
@@ -26,8 +29,10 @@ export const BRAND_INFO = {
   qrisMerchantName: 'PERCHICK – Perfectly Chicken (GoPay Merchant)',
 } as const;
 
-export const MUSHROOM_ADDON_PRICE = 5000;
+export const MUSHROOM_ADDON_PRICE = 3000;
 export const MIX_SAUCE_ADDON_PRICE = 3000;
+export const FREE_ZINE_MIN_ITEMS = 3;
+export const FREE_ZINE_NAME = 'Zine Buku Resep';
 
 export const MENU_PACKAGES: MenuPackage[] = [
   {
@@ -78,8 +83,7 @@ export const SAUCE_OPTIONS: SauceOption[] = [
 ];
 
 export const DELIVERY_SCHEDULES: DeliveryScheduleOption[] = [
-  { id: 'MINGGU_29_NOV', dayLabel: 'Minggu, 29 November' },
-  { id: 'SENIN_30_NOV', dayLabel: 'Senin, 30 November' },
+  { id: 'MARKET_DAY', dayLabel: 'Market Day' },
 ];
 
 /**

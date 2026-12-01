@@ -28,6 +28,8 @@
 
 import {
   BRAND_INFO,
+  FREE_ZINE_MIN_ITEMS,
+  FREE_ZINE_NAME,
   calculateItemsPricing,
   calculateSaucePricing,
   formatRupiah,
@@ -42,7 +44,7 @@ import type {
   SubmittedOrderItem,
 } from '@/types/order';
 
-const SUBMITTED_ORDERS_STORAGE_KEY = 'perchick_submitted_orders_b3_v3';
+const SUBMITTED_ORDERS_STORAGE_KEY = 'perchick_submitted_orders_md_v1';
 const MAX_STORED_ORDERS = 15;
 const MIN_SUBMISSION_UX_DELAY_MS = 650;
 const ORDER_ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -151,7 +153,7 @@ export function generateOrderId(): string {
   const existingIds = new Set(readStoredOrders().map((order) => order.orderId));
 
   for (let attempt = 0; attempt < 50; attempt += 1) {
-    const candidate = `PCK-B3-${getRandomCodeSuffix(4)}`;
+    const candidate = `PCK-MD-${getRandomCodeSuffix(4)}`;
     if (!existingIds.has(candidate)) {
       return candidate;
     }
@@ -163,7 +165,7 @@ export function generateOrderId(): string {
     .replace(/[^A-Z0-9]/g, '')
     .slice(-4)
     .padStart(4, 'X');
-  return `PCK-B3-${fallbackSuffix}`;
+  return `PCK-MD-${fallbackSuffix}`;
 }
 
 export async function submitOrder(
@@ -181,21 +183,11 @@ export async function submitOrder(
 
   const fullName = payload.customer?.fullName?.trim() ?? '';
   const whatsapp = payload.customer?.whatsapp?.trim() ?? '';
-  const fulfillmentMethod = payload.customer?.fulfillmentMethod ?? 'DELIVERY';
-  const mapPin = payload.customer?.mapPin ?? null;
-  const address = payload.customer?.address?.trim() ?? '';
+  const fulfillmentMethod = 'PICKUP' as const;
   const notes = payload.customer?.notes?.trim() ?? '';
 
   if (!fullName || !whatsapp) {
     throw new Error('Nama lengkap dan nomor WhatsApp aktif wajib diisi.');
-  }
-
-  if (fulfillmentMethod === 'DELIVERY' && !mapPin) {
-    throw new Error('Drop pin lokasi di peta wajib dipilih untuk metode Delivery.');
-  }
-
-  if (fulfillmentMethod === 'DELIVERY' && !address) {
-    throw new Error('Alamat pengantaran wajib diisi untuk metode Delivery.');
   }
 
   const submittedItems: SubmittedOrderItem[] = payload.items.map((item) => {
@@ -228,13 +220,17 @@ export async function submitOrder(
   });
 
   const pricing = calculateItemsPricing(payload.items);
-  const deliverySchedule = getScheduleById(payload.deliveryScheduleId);
+  const deliverySchedule = getScheduleById('MARKET_DAY');
   const orderId = generateOrderId();
   const createdAt = new Date().toISOString();
+  const freeZineEligible = pricing.totalItems >= FREE_ZINE_MIN_ITEMS;
 
   const baseOrder: Omit<SubmittedOrder, 'storageDriver'> = {
     orderId,
-    batch: 'BATCH_3',
+    batch: 'MARKET_DAY',
+    sheetName: BRAND_INFO.sheetName,
+    pickupLocation: BRAND_INFO.pickupTenant,
+    freeZineEligible,
     status: 'WAITING_PAYMENT_VERIFICATION',
     statusLabel: 'Waiting for Payment Verification',
     createdAt,
@@ -243,8 +239,6 @@ export async function submitOrder(
       fullName,
       whatsapp,
       fulfillmentMethod,
-      ...(fulfillmentMethod === 'DELIVERY' && mapPin ? { mapPin } : {}),
-      ...(fulfillmentMethod === 'DELIVERY' && address ? { address } : {}),
       ...(notes ? { notes } : {}),
     },
     deliverySchedule,
@@ -337,38 +331,36 @@ export function buildWhatsAppOrderUrl(order: SubmittedOrder): string {
     })
     .join('\n');
 
-  const methodLabel =
-    order.customer.fulfillmentMethod === 'PICKUP'
-      ? 'Pickup (Ambil Sendiri)'
-      : 'Delivery (Diantar)';
+  const pickupLocation = order.pickupLocation || BRAND_INFO.pickupTenant;
+  const freeZineEligible =
+    order.freeZineEligible ?? order.pricing.totalItems >= FREE_ZINE_MIN_ITEMS;
 
   const lines: string[] = [
     `Halo Admin ${BRAND_INFO.name}!`,
-    `Saya sudah melakukan pemesanan *PRE-ORDER BATCH 3* melalui website. Berikut detail pesanan saya:`,
+    `Saya sudah melakukan pemesanan *${BRAND_INFO.batchBadge}* melalui website. Berikut detail pesanan saya:`,
     '',
     `*Order ID:* ${order.orderId}`,
     `*Status:* ${order.statusLabel}`,
     '',
-    `*Pesanan:*`,
+    `*Pesanan (${order.pricing.totalItems} porsi):*`,
     itemLines,
     '',
-    `*Jadwal:* ${order.deliverySchedule.dayLabel}`,
-    `*Metode:* ${methodLabel}`,
+    `*Event:* ${order.deliverySchedule.dayLabel}`,
+    `*Metode:* Pickup Only (${pickupLocation})`,
+  ];
+
+  if (freeZineEligible) {
+    lines.push(
+      `*Bonus:* FREE ${FREE_ZINE_NAME} (Pembelian ≥ ${FREE_ZINE_MIN_ITEMS} porsi)`
+    );
+  }
+
+  lines.push(
     '',
     `*Data Pemesan:*`,
     `• Nama: ${order.customer.fullName}`,
-    `• No. WhatsApp: ${order.customer.whatsapp}`,
-  ];
-
-  if (order.customer.fulfillmentMethod === 'DELIVERY') {
-    if (order.customer.mapPin) {
-      lines.push(`• Titik Peta: ${order.customer.mapPin.label}`);
-      lines.push(`• Google Maps: ${order.customer.mapPin.googleMapsUrl}`);
-    }
-    if (order.customer.address) {
-      lines.push(`• Alamat Lengkap: ${order.customer.address}`);
-    }
-  }
+    `• No. WhatsApp: ${order.customer.whatsapp}`
+  );
 
   if (order.customer.notes?.trim()) {
     lines.push(`• Catatan: ${order.customer.notes.trim()}`);

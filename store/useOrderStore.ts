@@ -17,7 +17,7 @@ import type {
 const INITIAL_CUSTOMER: CustomerDetails = {
   fullName: '',
   whatsapp: '',
-  fulfillmentMethod: null,
+  fulfillmentMethod: 'PICKUP',
   mapPin: null,
   address: '',
   notes: '',
@@ -28,7 +28,7 @@ export const useOrderStore = create<DirectOrderStoreState>()((set) => ({
   setHasHydrated: (state: boolean) => set({ _hasHydrated: state }),
 
   orderItems: [],
-  deliveryScheduleId: null,
+  deliveryScheduleId: 'MARKET_DAY',
   customer: INITIAL_CUSTOMER,
   paymentProof: null,
   lastSubmittedOrder: null,
@@ -121,7 +121,7 @@ export const useOrderStore = create<DirectOrderStoreState>()((set) => ({
   startNewOrder: () =>
     set({
       orderItems: [],
-      deliveryScheduleId: null,
+      deliveryScheduleId: 'MARKET_DAY',
       customer: INITIAL_CUSTOMER,
       paymentProof: null,
       lastSubmittedOrder: null,

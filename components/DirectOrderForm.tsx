@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
-  CalendarClock,
+  BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
   Flame,
+  Gift,
   ImagePlus,
   Loader2,
   MapPin,
@@ -19,14 +20,15 @@ import {
   QrCode,
   RefreshCw,
   Send,
+  Sparkles,
   Store,
   Trash2,
-  Truck,
   Upload,
 } from 'lucide-react';
 import {
   BRAND_INFO,
-  DELIVERY_SCHEDULES,
+  FREE_ZINE_MIN_ITEMS,
+  FREE_ZINE_NAME,
   MENU_PACKAGES,
   MIX_SAUCE_ADDON_PRICE,
   MUSHROOM_ADDON_PRICE,
@@ -38,9 +40,7 @@ import {
   formatSidesLabel,
   getPackageById,
   getSauceById,
-  getScheduleById,
 } from '@/constants/menu';
-import { DeliveryMapPicker } from '@/components/DeliveryMapPicker';
 import { submitOrder } from '@/services/orderService';
 import { useOrderStore } from '@/store/useOrderStore';
 import type {
@@ -127,10 +127,6 @@ async function compressProofImage(file: File): Promise<PaymentProof> {
 interface FieldErrors {
   fullName?: string;
   whatsapp?: string;
-  deliverySchedule?: string;
-  fulfillmentMethod?: string;
-  mapPin?: string;
-  address?: string;
   paymentProof?: string;
 }
 
@@ -146,7 +142,6 @@ export function DirectOrderForm() {
 
   // Persisted order state
   const orderItems = useOrderStore((state) => state.orderItems);
-  const deliveryScheduleId = useOrderStore((state) => state.deliveryScheduleId);
   const customer = useOrderStore((state) => state.customer);
   const paymentProof = useOrderStore((state) => state.paymentProof);
 
@@ -155,9 +150,6 @@ export function DirectOrderForm() {
     (state) => state.updateOrderItemQuantity
   );
   const removeOrderItem = useOrderStore((state) => state.removeOrderItem);
-  const setDeliveryScheduleId = useOrderStore(
-    (state) => state.setDeliveryScheduleId
-  );
   const updateCustomer = useOrderStore((state) => state.updateCustomer);
   const setPaymentProof = useOrderStore((state) => state.setPaymentProof);
   const completeOrderSubmission = useOrderStore(
@@ -191,11 +183,9 @@ export function DirectOrderForm() {
     : 0;
 
   const pricing = calculateItemsPricing(orderItems);
-  const selectedSchedule = deliveryScheduleId
-    ? getScheduleById(deliveryScheduleId)
-    : null;
-  const isDelivery = customer.fulfillmentMethod === 'DELIVERY';
-  const isPickup = customer.fulfillmentMethod === 'PICKUP';
+  const zineProgressCount = Math.min(pricing.totalItems, FREE_ZINE_MIN_ITEMS);
+  const remainingForZine = Math.max(0, FREE_ZINE_MIN_ITEMS - pricing.totalItems);
+  const hasUnlockedFreeZine = pricing.totalItems >= FREE_ZINE_MIN_ITEMS;
 
   const handleAddOrderItem = () => {
     setDraftError(null);
@@ -301,20 +291,6 @@ export function DirectOrderForm() {
       nextErrors.whatsapp =
         'Masukkan nomor WhatsApp Indonesia yang valid (contoh: 081234567890).';
     }
-    if (!deliveryScheduleId) {
-      nextErrors.deliverySchedule = 'Pilih jadwal terlebih dahulu.';
-    }
-    if (!customer.fulfillmentMethod) {
-      nextErrors.fulfillmentMethod =
-        'Pilih metode pengambilan (Pickup atau Delivery).';
-    }
-    if (isDelivery && !customer.mapPin) {
-      nextErrors.mapPin = 'Tap di peta untuk menentukan titik lokasi pengantaran.';
-    }
-    if (isDelivery && (customer.address?.trim().length ?? 0) < 8) {
-      nextErrors.address =
-        'Alamat lengkap wajib diisi (minimal 8 karakter, sertakan patokan).';
-    }
     if (!paymentProof) {
       nextErrors.paymentProof =
         'Wajib unggah bukti transfer QRIS terlebih dahulu.';
@@ -326,7 +302,7 @@ export function DirectOrderForm() {
       return;
     }
 
-    if (!paymentProof || !deliveryScheduleId) return;
+    if (!paymentProof) return;
 
     setIsSubmitting(true);
     try {
@@ -334,9 +310,10 @@ export function DirectOrderForm() {
         items: orderItems,
         customer: {
           ...customer,
+          fulfillmentMethod: 'PICKUP',
           whatsapp: normalizeWhatsapp(customer.whatsapp),
         },
-        deliveryScheduleId,
+        deliveryScheduleId: 'MARKET_DAY',
         paymentProof,
       });
       completeOrderSubmission(submitted);
@@ -362,11 +339,93 @@ export function DirectOrderForm() {
         className="mx-auto max-w-6xl space-y-8"
       >
         {/* Section Heading */}
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-2xl text-center space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#7F1D1D] bg-[#FFC72C] px-3.5 py-1 font-display text-xs font-bold tracking-wider text-[#7F1D1D] uppercase shadow-[0_2px_0_#7F1D1D]">
+            <Sparkles className="h-3.5 w-3.5 text-[#D91E18]" />
+            <span>Market Day Pre-Order • {BRAND_INFO.pickupTenant}</span>
+          </span>
           <h2 className="font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
             Pilih Paketmu
           </h2>
         </div>
+
+        {/* Highlight Promo Banner: Free Zine Buku Resep (>= 3 Porsi) */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.35 }}
+          className="relative overflow-hidden rounded-3xl border-[3px] border-[#1C1917] bg-gradient-to-r from-[#FFC72C] via-[#FFD65A] to-[#FFFBEB] p-4 sm:p-5 shadow-[0_6px_0_#7F1D1D]"
+        >
+          {/* Decorative background dots */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-[#D91E18]/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-8 left-1/3 h-24 w-24 rounded-full bg-white/40"
+          />
+
+          <div className="relative flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
+              {/* Comic Sticker Book Icon */}
+              <div className="relative shrink-0">
+                <div className="flex h-14 w-14 sm:h-16 sm:w-16 -rotate-3 items-center justify-center rounded-2xl border-2 border-[#1C1917] bg-[#D91E18] text-white shadow-[0_4px_0_#7F1D1D]">
+                  <BookOpen className="h-7 w-7 sm:h-8 sm:w-8 stroke-[2.2]" />
+                </div>
+                <span className="absolute -right-2 -top-2 rotate-6 rounded-full border-2 border-[#1C1917] bg-white px-2 py-0.5 font-display text-[10px] font-bold tracking-wide text-[#D91E18] shadow-[0_2px_0_#1C1917]">
+                  FREE!
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#D91E18] px-2.5 py-0.5 font-display text-[11px] font-bold tracking-wider text-white uppercase">
+                    <Gift className="h-3 w-3" />
+                    Bonus Spesial Market Day
+                  </span>
+                </div>
+                <h3 className="font-display text-lg sm:text-2xl font-bold leading-tight text-[#1C1917]">
+                  Beli ≥ {FREE_ZINE_MIN_ITEMS} Porsi, Dapat{' '}
+                  <span className="text-[#D91E18] underline decoration-[#D91E18]/40 decoration-wavy underline-offset-4">
+                    FREE {FREE_ZINE_NAME}
+                  </span>
+                  !
+                </h3>
+                <p className="font-sans text-xs sm:text-sm font-medium text-[#44403C]">
+                  Berlaku untuk kombinasi paket apa saja (Single, Double, atau Triple). Ambil bareng pesananmu di{' '}
+                  <strong className="font-bold text-[#1C1917]">
+                    {BRAND_INFO.pickupTenant}
+                  </strong>
+                  !
+                </p>
+              </div>
+            </div>
+
+            {/* Live Status Pill */}
+            <div className="w-full sm:w-auto shrink-0">
+              {hasUnlockedFreeZine ? (
+                <div className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1C1917] bg-emerald-500 px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#1C1917]">
+                  <Check className="h-4 w-4 stroke-[3]" />
+                  <span>YEAY! Bonus Terbuka</span>
+                </div>
+              ) : pricing.totalItems > 0 ? (
+                <div className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border-2 border-[#1C1917] bg-white px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#1C1917] shadow-[0_3px_0_#1C1917]">
+                  <span className="rounded-lg bg-[#D91E18] px-2 py-0.5 text-white">
+                    {zineProgressCount}/{FREE_ZINE_MIN_ITEMS}
+                  </span>
+                  <span>Tambah {remainingForZine} porsi lagi!</span>
+                </div>
+              ) : (
+                <div className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1C1917] bg-white px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#1C1917] shadow-[0_3px_0_#1C1917]">
+                  <Sparkles className="h-4 w-4 text-[#D91E18]" />
+                  <span>Min. {FREE_ZINE_MIN_ITEMS} Porsi</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
 
         {/* STEP 1: Package Cards (Mobile: swipeable horizontal carousel + stylized arrows; Desktop: 3-column grid) */}
         <div className="relative">
@@ -570,11 +629,6 @@ export function DirectOrderForm() {
                   );
                 })}
               </div>
-              {fieldErrors.deliverySchedule && (
-                <p className="mt-1 font-sans text-xs font-semibold text-[#D91E18]">
-                  {fieldErrors.deliverySchedule}
-                </p>
-              )}
             </div>
 
             {/* Saus: Cheese / Garlic (checkboxes), Mix Saus, and Mushroom Sauce */}
@@ -675,7 +729,7 @@ export function DirectOrderForm() {
                 </span>
               </button>
 
-              {/* Mushroom Sauce Checkbox (+Rp5.000, can be selected on its own or combined) */}
+              {/* Mushroom Sauce Checkbox (+Rp3.000, can be selected on its own or combined) */}
               <button
                 type="button"
                 onClick={() => {
@@ -763,7 +817,7 @@ export function DirectOrderForm() {
 
             <div className="space-y-1 font-sans text-xs leading-relaxed text-[#78716C]">
               <p>
-                *Jika saus Cheese atau Garlic dikombinasikan dengan Mushroom Sauce (+5k), saus Cheese/Garlic dikenakan (+3k) per saus, sehingga total menjadi +8k (atau +11k jika 3 saus).
+                *Jika saus Cheese atau Garlic dikombinasikan dengan Mushroom Sauce (+3k), saus Cheese/Garlic dikenakan (+3k) per saus, sehingga total menjadi +6k (atau +9k jika 3 saus).
               </p>
               <p>
                 *Sudah termasuk saus sambal dan tomat terpisah (bisa request di catatan jika ingin digabung).
@@ -771,10 +825,10 @@ export function DirectOrderForm() {
             </div>
           </div>
 
-          {/* Customer Info, Schedule, Pickup/Delivery + Notes */}
+          {/* Customer Info, Pickup Only (Tenant F-11-R) + Notes */}
           <div className="order-3 space-y-5 rounded-3xl border-2 border-[#1C1917] bg-white p-5 shadow-[0_5px_0_#1C1917] sm:p-6 lg:col-span-7 lg:col-start-1">
             <h3 className="font-display text-xl font-bold text-[#1C1917]">
-              3. Data Pemesan &amp; Pengiriman
+              3. Data Pemesan &amp; Pengambilan
             </h3>
 
             {/* Name & WhatsApp */}
@@ -847,186 +901,44 @@ export function DirectOrderForm() {
               </div>
             </div>
 
-            {/* Schedule Selection (without time) */}
-            <div>
-              <p className="mb-2 flex items-center gap-1.5 font-sans text-sm font-bold text-[#1C1917]">
-                <CalendarClock className="h-4 w-4 text-[#D91E18]" />
-                Jadwal
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {DELIVERY_SCHEDULES.map((schedule) => {
-                  const active = deliveryScheduleId === schedule.id;
-                  return (
-                    <button
-                      key={schedule.id}
-                      type="button"
-                      onClick={() => {
-                        setDeliveryScheduleId(schedule.id);
-                        if (fieldErrors.deliverySchedule) {
-                          setFieldErrors((prev) => ({
-                            ...prev,
-                            deliverySchedule: undefined,
-                          }));
-                        }
-                      }}
-                      className={`flex min-h-[52px] cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 px-4 py-3 text-left transition ${active
-                        ? 'border-[#D91E18] bg-[#FFFBEB] ring-4 ring-[#FFC72C]/40'
-                        : 'border-[#1C1917]/15 bg-white hover:border-[#1C1917]/40'
-                        }`}
-                    >
-                      <span className="font-display text-sm font-bold text-[#1C1917]">
-                        {schedule.dayLabel}
-                      </span>
-                      {active && (
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D91E18] text-white">
-                          <Check className="h-3.5 w-3.5 stroke-[3]" />
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              {fieldErrors.deliverySchedule && (
-                <p className="mt-1 font-sans text-xs font-semibold text-[#D91E18]">
-                  {fieldErrors.deliverySchedule}
-                </p>
-              )}
-            </div>
-
-            {/* Fulfillment Method: Pickup vs Delivery */}
+            {/* Pickup Only Banner (Market Day - Tenant F-11-R) */}
             <div>
               <p className="mb-2 font-sans text-sm font-bold text-[#1C1917]">
-                Metode Pengambilan <span className="text-[#D91E18]">*</span>
+                Metode Pengambilan
               </p>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    updateCustomer({ fulfillmentMethod: 'PICKUP' });
-                    setFieldErrors((prev) => ({
-                      ...prev,
-                      fulfillmentMethod: undefined,
-                      mapPin: undefined,
-                      address: undefined,
-                    }));
-                  }}
-                  className={`flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-2xl border-2 px-4 py-3 text-left transition ${customer.fulfillmentMethod === 'PICKUP'
-                    ? 'border-[#D91E18] bg-[#FFFBEB] ring-4 ring-[#FFC72C]/40'
-                    : 'border-[#1C1917]/15 bg-white hover:border-[#1C1917]/40'
-                    }`}
-                >
-                  <Store
-                    className={`h-5 w-5 shrink-0 ${customer.fulfillmentMethod === 'PICKUP'
-                      ? 'text-[#D91E18]'
-                      : 'text-[#78716C]'
-                      }`}
-                  />
-                  <span className="font-display text-base font-bold text-[#1C1917]">
-                    Pickup
-                  </span>
-                </button>
+              <div className="rounded-2xl border-2 border-[#D91E18] bg-[#FFFBEB] p-4 ring-4 ring-[#FFC72C]/35">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#7F1D1D] bg-[#D91E18] text-white shadow-[0_2px_0_#7F1D1D]">
+                      <Store className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="font-display text-base sm:text-lg font-bold leading-tight text-[#1C1917]">
+                        Pickup Only
+                      </p>
+                      <p className="font-sans text-xs font-semibold text-[#78716C]">
+                        Ambil langsung di booth Market Day
+                      </p>
+                    </div>
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    updateCustomer({ fulfillmentMethod: 'DELIVERY' });
-                    if (fieldErrors.fulfillmentMethod) {
-                      setFieldErrors((prev) => ({
-                        ...prev,
-                        fulfillmentMethod: undefined,
-                      }));
-                    }
-                  }}
-                  className={`flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-2xl border-2 px-4 py-3 text-left transition ${customer.fulfillmentMethod === 'DELIVERY'
-                    ? 'border-[#D91E18] bg-[#FFFBEB] ring-4 ring-[#FFC72C]/40'
-                    : 'border-[#1C1917]/15 bg-white hover:border-[#1C1917]/40'
-                    }`}
-                >
-                  <Truck
-                    className={`h-5 w-5 shrink-0 ${customer.fulfillmentMethod === 'DELIVERY'
-                      ? 'text-[#D91E18]'
-                      : 'text-[#78716C]'
-                      }`}
-                  />
-                  <span className="font-display text-base font-bold text-[#1C1917]">
-                    Delivery
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#7F1D1D]/30 bg-[#FFC72C] px-3 py-1 font-display text-xs font-bold text-[#7F1D1D]">
+                    <Check className="h-3.5 w-3.5 stroke-[3]" />
+                    Market Day
                   </span>
-                </button>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#D91E18]/25 bg-white px-3.5 py-2.5">
+                  <MapPin className="h-4 w-4 shrink-0 text-[#D91E18]" />
+                  <p className="font-sans text-xs sm:text-sm font-semibold text-[#1C1917]">
+                    Lokasi Pickup:{' '}
+                    <span className="font-display text-sm sm:text-base font-bold text-[#D91E18]">
+                      {BRAND_INFO.pickupTenant}
+                    </span>
+                  </p>
+                </div>
               </div>
-              {fieldErrors.fulfillmentMethod && (
-                <p className="mt-1 font-sans text-xs font-semibold text-[#D91E18]">
-                  {fieldErrors.fulfillmentMethod}
-                </p>
-              )}
             </div>
-
-            {/* Conditional Delivery Map + Address OR Pickup Info */}
-            {isDelivery && (
-              <div className="space-y-4 rounded-2xl border-2 border-[#1C1917]/10 bg-[#FFFBEB]/60 p-4">
-                <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 font-sans text-sm font-bold text-[#1C1917]">
-                    <MapPin className="h-4 w-4 text-[#D91E18]" />
-                    Drop Pin Lokasi di Peta <span className="text-[#D91E18]">*</span>
-                  </label>
-                  <DeliveryMapPicker
-                    value={customer.mapPin}
-                    onChange={(pin) => {
-                      updateCustomer({ mapPin: pin });
-                      if (fieldErrors.mapPin) {
-                        setFieldErrors((prev) => ({
-                          ...prev,
-                          mapPin: undefined,
-                        }));
-                      }
-                    }}
-                  />
-                  {fieldErrors.mapPin && (
-                    <p className="mt-1.5 font-sans text-xs font-semibold text-[#D91E18]">
-                      {fieldErrors.mapPin}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="direct-address"
-                    className="mb-1.5 block font-sans text-sm font-bold text-[#1C1917]"
-                  >
-                    Detail Alamat Lengkap <span className="text-[#D91E18]">*</span>
-                  </label>
-                  <textarea
-                    id="direct-address"
-                    rows={3}
-                    value={customer.address ?? ''}
-                    onChange={(e) => {
-                      updateCustomer({ address: e.target.value });
-                      if (fieldErrors.address) {
-                        setFieldErrors((prev) => ({
-                          ...prev,
-                          address: undefined,
-                        }));
-                      }
-                    }}
-                    placeholder="Tulis alamat lengkap, nama kos/rumah, dan patokan"
-                    className={`w-full rounded-2xl border-2 bg-white px-4 py-3 font-sans text-sm text-[#1C1917] outline-none transition placeholder:text-[#78716C]/70 ${fieldErrors.address
-                      ? 'border-[#D91E18] focus:ring-4 focus:ring-[#D91E18]/15'
-                      : 'border-[#1C1917]/20 focus:border-[#D91E18] focus:ring-4 focus:ring-[#FFC72C]/35'
-                      }`}
-                  />
-                  {fieldErrors.address && (
-                    <p className="mt-1 font-sans text-xs font-semibold text-[#D91E18]">
-                      {fieldErrors.address}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {isPickup && (
-              <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-xs leading-relaxed text-emerald-950">
-                <strong>Info Pickup:</strong> Titik pengambilan akan diinfokan Admin Perchick via WhatsApp{selectedSchedule ? ` pada jadwal yang dipilih (${selectedSchedule.dayLabel})` : ''}.
-              </div>
-            )}
 
             {/* Notes (Optional) */}
             <div>
@@ -1042,7 +954,7 @@ export function DirectOrderForm() {
                 rows={2}
                 value={customer.notes ?? ''}
                 onChange={(e) => updateCustomer({ notes: e.target.value })}
-                placeholder="Contoh: Saus dipisah atau titip di pos satpam"
+                placeholder="Contoh: Saus dipisah, sambal digabung, atau request lainnya"
                 className="w-full rounded-2xl border-2 border-[#1C1917]/20 bg-[#FFFBEB]/40 px-4 py-2.5 font-sans text-sm text-[#1C1917] outline-none transition placeholder:text-[#78716C]/70 focus:border-[#D91E18] focus:bg-white focus:ring-4 focus:ring-[#FFC72C]/35"
               />
             </div>
@@ -1155,6 +1067,75 @@ export function DirectOrderForm() {
                 </div>
               )}
 
+              {/* Live Free Zine Buku Resep Progress Card */}
+              <div
+                className={`rounded-2xl border-2 p-3 transition-colors ${
+                  hasUnlockedFreeZine
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
+                    : 'border-[#1C1917]/15 bg-[#FFFBEB] text-[#1C1917]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                        hasUnlockedFreeZine
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#FFC72C] text-[#1C1917] border border-[#1C1917]/20'
+                      }`}
+                    >
+                      {hasUnlockedFreeZine ? (
+                        <Check className="h-4 w-4 stroke-[3]" />
+                      ) : (
+                        <BookOpen className="h-4 w-4" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-display text-xs sm:text-sm font-bold leading-tight">
+                        {hasUnlockedFreeZine
+                          ? `FREE ${FREE_ZINE_NAME} Terbuka!`
+                          : pricing.totalItems > 0
+                            ? `Tambah ${remainingForZine} porsi lagi → FREE ${FREE_ZINE_NAME}!`
+                            : `Pesan ≥ ${FREE_ZINE_MIN_ITEMS} porsi → FREE ${FREE_ZINE_NAME}!`}
+                      </p>
+                      {hasUnlockedFreeZine && (
+                        <p className="font-sans text-[11px] font-semibold text-emerald-800">
+                          Otomatis ikut saat pickup di {BRAND_INFO.pickupTenant}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 font-display text-[11px] font-bold ${
+                      hasUnlockedFreeZine
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-white text-[#D91E18] border border-[#D91E18]/30'
+                    }`}
+                  >
+                    {zineProgressCount}/{FREE_ZINE_MIN_ITEMS}
+                  </span>
+                </div>
+
+                {/* 3-Step Visual Progress Bar */}
+                <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+                  {Array.from({ length: FREE_ZINE_MIN_ITEMS }).map((_, idx) => {
+                    const filled = idx < zineProgressCount;
+                    return (
+                      <div
+                        key={idx}
+                        className={`h-2 rounded-full transition-all ${
+                          filled
+                            ? hasUnlockedFreeZine
+                              ? 'bg-emerald-500'
+                              : 'bg-[#D91E18]'
+                            : 'bg-[#1C1917]/10'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex items-center justify-between border-t border-dashed border-[#1C1917]/20 pt-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#57534E]">
@@ -1204,7 +1185,7 @@ export function DirectOrderForm() {
               />
               <a
                 href={BRAND_INFO.qrisImage}
-                download="QRIS-PERCHICK-Batch3.jpg"
+                download="QRIS-PERCHICK-MarketDay.jpg"
                 className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-[#1C1917]/20 bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#1C1917] transition hover:border-[#D91E18] hover:text-[#D91E18]"
               >
                 <Download className="h-3.5 w-3.5" />
