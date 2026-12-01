@@ -907,25 +907,18 @@ export function DirectOrderForm() {
                 Metode Pengambilan
               </p>
               <div className="rounded-2xl border-2 border-[#D91E18] bg-[#FFFBEB] p-4 ring-4 ring-[#FFC72C]/35">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#7F1D1D] bg-[#D91E18] text-white shadow-[0_2px_0_#7F1D1D]">
-                      <Store className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <p className="font-display text-base sm:text-lg font-bold leading-tight text-[#1C1917]">
-                        Pickup Only
-                      </p>
-                      <p className="font-sans text-xs font-semibold text-[#78716C]">
-                        Ambil langsung di booth Market Day
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#7F1D1D]/30 bg-[#FFC72C] px-3 py-1 font-display text-xs font-bold text-[#7F1D1D]">
-                    <Check className="h-3.5 w-3.5 stroke-[3]" />
-                    Market Day
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#7F1D1D] bg-[#D91E18] text-white shadow-[0_2px_0_#7F1D1D]">
+                    <Store className="h-5 w-5" />
                   </span>
+                  <div>
+                    <p className="font-display text-base sm:text-lg font-bold leading-tight text-[#1C1917]">
+                      Pickup Only
+                    </p>
+                    <p className="font-sans text-xs font-semibold text-[#78716C]">
+                      Ambil langsung di booth Market Day
+                    </p>
+                  </div>
                 </div>
 
                 <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#D91E18]/25 bg-white px-3.5 py-2.5">
