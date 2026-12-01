@@ -20,7 +20,6 @@ import {
   QrCode,
   RefreshCw,
   Send,
-  Sparkles,
   Store,
   Trash2,
   Upload,
@@ -339,11 +338,7 @@ export function DirectOrderForm() {
         className="mx-auto max-w-6xl space-y-8"
       >
         {/* Section Heading */}
-        <div className="mx-auto max-w-2xl text-center space-y-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#7F1D1D] bg-[#FFC72C] px-3.5 py-1 font-display text-xs font-bold tracking-wider text-[#7F1D1D] uppercase shadow-[0_2px_0_#7F1D1D]">
-            <Sparkles className="h-3.5 w-3.5 text-[#D91E18]" />
-            <span>Market Day Pre-Order • {BRAND_INFO.pickupTenant}</span>
-          </span>
+        <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-display text-3xl font-bold text-[#1C1917] sm:text-4xl">
             Pilih Paketmu
           </h2>
@@ -367,57 +362,31 @@ export function DirectOrderForm() {
             className="pointer-events-none absolute -bottom-8 left-1/3 h-24 w-24 rounded-full bg-white/40"
           />
 
-          <div className="relative flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
-              {/* Comic Sticker Book Icon */}
-              <div className="relative shrink-0">
-                <div className="flex h-14 w-14 sm:h-16 sm:w-16 -rotate-3 items-center justify-center rounded-2xl border-2 border-[#1C1917] bg-[#D91E18] text-white shadow-[0_4px_0_#7F1D1D]">
-                  <BookOpen className="h-7 w-7 sm:h-8 sm:w-8 stroke-[2.2]" />
-                </div>
-                <span className="absolute -right-2 -top-2 rotate-6 rounded-full border-2 border-[#1C1917] bg-white px-2 py-0.5 font-display text-[10px] font-bold tracking-wide text-[#D91E18] shadow-[0_2px_0_#1C1917]">
-                  FREE!
-                </span>
+          <div className="relative flex items-start sm:items-center gap-3.5 sm:gap-4">
+            {/* Comic Sticker Book Icon */}
+            <div className="relative shrink-0">
+              <div className="flex h-14 w-14 sm:h-16 sm:w-16 -rotate-3 items-center justify-center rounded-2xl border-2 border-[#1C1917] bg-[#D91E18] text-white shadow-[0_4px_0_#7F1D1D]">
+                <BookOpen className="h-7 w-7 sm:h-8 sm:w-8 stroke-[2.2]" />
               </div>
-
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#D91E18] px-2.5 py-0.5 font-display text-[11px] font-bold tracking-wider text-white uppercase">
-                    <Gift className="h-3 w-3" />
-                    Bonus Spesial Market Day
-                  </span>
-                </div>
-                <h3 className="font-display text-lg sm:text-2xl font-bold leading-tight text-[#1C1917]">
-                  Beli ≥ {FREE_ZINE_MIN_ITEMS} Porsi, Dapat{' '}
-                  <span className="text-[#D91E18] underline decoration-[#D91E18]/40 decoration-wavy underline-offset-4">
-                    FREE {FREE_ZINE_NAME}
-                  </span>
-                  !
-                </h3>
-                <p className="font-sans text-xs sm:text-sm font-medium text-[#44403C]">
-                  Berlaku untuk kombinasi paket apa saja (Single, Double, atau Triple).
-                </p>
-              </div>
+              <span className="absolute -right-2 -top-2 rotate-6 rounded-full border-2 border-[#1C1917] bg-white px-2 py-0.5 font-display text-[10px] font-bold tracking-wide text-[#D91E18] shadow-[0_2px_0_#1C1917]">
+                FREE!
+              </span>
             </div>
 
-            {/* Live Status Info (flat, non-button indicator) */}
-            <div className="shrink-0 self-start sm:self-center">
-              {hasUnlockedFreeZine ? (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 font-display text-xs sm:text-sm font-bold text-white">
-                  <Check className="h-4 w-4 stroke-[3]" />
-                  <span>Bonus Terbuka</span>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#D91E18] px-2.5 py-0.5 font-display text-[11px] font-bold tracking-wider text-white uppercase">
+                  <Gift className="h-3 w-3" />
+                  Bonus Spesial Market Day
                 </span>
-              ) : pricing.totalItems > 0 ? (
-                <span className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#7F1D1D]/40 bg-white/75 px-3.5 py-1.5 font-display text-xs sm:text-sm font-bold text-[#7F1D1D]">
-                  <span className="rounded-md bg-[#D91E18] px-1.5 py-0.5 text-xs text-white">
-                    {zineProgressCount}/{FREE_ZINE_MIN_ITEMS}
-                  </span>
-                  <span>Kurang {remainingForZine} porsi lagi</span>
-                </span>
-              ) : (
-                <span className="inline-block rounded-xl border border-dashed border-[#7F1D1D]/40 bg-[#FFFBEB]/80 px-3.5 py-1.5 font-display text-xs sm:text-sm font-bold text-[#7F1D1D]">
-                  Min. {FREE_ZINE_MIN_ITEMS} Porsi
-                </span>
-              )}
+              </div>
+              <h3 className="font-display text-lg sm:text-2xl font-bold leading-tight text-[#1C1917]">
+                Beli ≥ {FREE_ZINE_MIN_ITEMS} Porsi, Dapat{' '}
+                <span className="text-[#D91E18]">FREE {FREE_ZINE_NAME}</span>!
+              </h3>
+              <p className="font-sans text-xs sm:text-sm font-medium text-[#44403C]">
+                Berlaku untuk kombinasi paket apa saja (Single, Double, atau Triple).
+              </p>
             </div>
           </div>
         </motion.div>

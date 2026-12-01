@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ArrowDown, Sparkles, Store } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { BRAND_INFO } from '@/constants/menu';
 import { BrandLogo } from '@/components/BrandLogo';
 import { CheeseDripDivider } from '@/components/CheeseDripDivider';
@@ -43,23 +43,9 @@ export function HeroSection({ onOrderNow }: { onOrderNow?: () => void }) {
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Copy & Primary CTA */}
           <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
-            {/* Market Day Edition + Pickup Tenant Badges */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-              <motion.span
-                initial={{ scale: 0.92, rotate: -2 }}
-                animate={{ scale: 1, rotate: -1.5 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-perchick-yellow px-4 py-1.5 font-display text-xs sm:text-sm font-bold tracking-wider text-perchick-red-dark uppercase border-2 border-perchick-red-dark shadow-[0_4px_0_#7F1D1D]"
-              >
-                <Sparkles className="h-4 w-4 text-perchick-red fill-perchick-red shrink-0" />
-                <span>MARKET DAY EDITION!</span>
-              </motion.span>
-
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-perchick-cream/95 px-3.5 py-1.5 font-display text-xs sm:text-sm font-bold text-perchick-charcoal border-2 border-perchick-red-dark shadow-[0_3px_0_#7F1D1D]">
-                <Store className="h-3.5 w-3.5 text-perchick-red shrink-0" />
-                <span>Pickup Only • {BRAND_INFO.pickupTenant}</span>
-              </span>
-            </div>
+            <p className="font-display font-bold text-sm sm:text-base tracking-[0.18em] text-perchick-yellow uppercase drop-shadow-[0_2px_0_#7F1D1D]">
+              MARKET DAY EDITION!
+            </p>
 
             <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] text-white drop-shadow-[0_3px_0_#7F1D1D]">
               Cravin&apos; something{' '}
@@ -67,10 +53,8 @@ export function HeroSection({ onOrderNow }: { onOrderNow?: () => void }) {
             </h1>
 
             <p className="font-sans text-base sm:text-lg text-perchick-cream/95 max-w-xl font-medium leading-relaxed">
-              Freshly made, crispy, cheesy. Pesan sekarang untuk edisi{' '}
-              <strong className="font-bold text-perchick-yellow">Market Day</strong>{' '}
-              dan langsung ambil pesananmu di{' '}
-              <strong className="font-bold text-white">{BRAND_INFO.pickupTenant}</strong>!
+              Freshly made, crispy, cheesy. Your favorite chicken is just one
+              order away!
             </p>
 
             <div className="pt-1 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
