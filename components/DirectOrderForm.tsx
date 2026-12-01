@@ -394,34 +394,29 @@ export function DirectOrderForm() {
                   !
                 </h3>
                 <p className="font-sans text-xs sm:text-sm font-medium text-[#44403C]">
-                  Berlaku untuk kombinasi paket apa saja (Single, Double, atau Triple). Ambil bareng pesananmu di{' '}
-                  <strong className="font-bold text-[#1C1917]">
-                    {BRAND_INFO.pickupTenant}
-                  </strong>
-                  !
+                  Berlaku untuk kombinasi paket apa saja (Single, Double, atau Triple).
                 </p>
               </div>
             </div>
 
-            {/* Live Status Pill */}
-            <div className="w-full sm:w-auto shrink-0">
+            {/* Live Status Info (flat, non-button indicator) */}
+            <div className="shrink-0 self-start sm:self-center">
               {hasUnlockedFreeZine ? (
-                <div className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1C1917] bg-emerald-500 px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#1C1917]">
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 font-display text-xs sm:text-sm font-bold text-white">
                   <Check className="h-4 w-4 stroke-[3]" />
-                  <span>YEAY! Bonus Terbuka</span>
-                </div>
+                  <span>Bonus Terbuka</span>
+                </span>
               ) : pricing.totalItems > 0 ? (
-                <div className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border-2 border-[#1C1917] bg-white px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#1C1917] shadow-[0_3px_0_#1C1917]">
-                  <span className="rounded-lg bg-[#D91E18] px-2 py-0.5 text-white">
+                <span className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#7F1D1D]/40 bg-white/75 px-3.5 py-1.5 font-display text-xs sm:text-sm font-bold text-[#7F1D1D]">
+                  <span className="rounded-md bg-[#D91E18] px-1.5 py-0.5 text-xs text-white">
                     {zineProgressCount}/{FREE_ZINE_MIN_ITEMS}
                   </span>
-                  <span>Tambah {remainingForZine} porsi lagi!</span>
-                </div>
+                  <span>Kurang {remainingForZine} porsi lagi</span>
+                </span>
               ) : (
-                <div className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1C1917] bg-white px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#1C1917] shadow-[0_3px_0_#1C1917]">
-                  <Sparkles className="h-4 w-4 text-[#D91E18]" />
-                  <span>Min. {FREE_ZINE_MIN_ITEMS} Porsi</span>
-                </div>
+                <span className="inline-block rounded-xl border border-dashed border-[#7F1D1D]/40 bg-[#FFFBEB]/80 px-3.5 py-1.5 font-display text-xs sm:text-sm font-bold text-[#7F1D1D]">
+                  Min. {FREE_ZINE_MIN_ITEMS} Porsi
+                </span>
               )}
             </div>
           </div>
